@@ -1,0 +1,13 @@
+{
+  "name": "Séance Journal",
+  "short_name": "Séance",
+  "description": "A haunted journal. Summon your thoughts on a spirit board and watch unanchored memories fade into the mist.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07060a",
+  "theme_color": "#07060a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

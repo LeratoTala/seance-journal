@@ -1,0 +1,575 @@
+/* Séance Journal — vanilla JS, no dependencies.
+   Entries live in localStorage. Unanchored whispers fade over FADE_DAYS. */
+(() => {
+  'use strict';
+
+  const KEY = 'seance-journal-v1';
+  const DAY = 86400000;
+  const FADE_DAYS = 30;
+
+  const MOODS = [
+    { id: 'serene',    label: 'Serene',    color: '#8fb6c9' },
+    { id: 'joyful',    label: 'Joyful',    color: '#e8c26a' },
+    { id: 'grateful',  label: 'Grateful',  color: '#9fc58a' },
+    { id: 'hopeful',   label: 'Hopeful',   color: '#c8a2e0' },
+    { id: 'restless',  label: 'Restless',  color: '#d99a5b' },
+    { id: 'anxious',   label: 'Anxious',   color: '#7fc4b4' },
+    { id: 'sorrowful', label: 'Sorrowful', color: '#8da0e6' },
+    { id: 'haunted',   label: 'Haunted',   color: '#e0645c' }
+  ];
+
+  const PROMPTS = [
+    'What lingers in the room tonight?',
+    'Whisper something you have not said aloud…',
+    'Who or what is haunting your thoughts?',
+    'Name one small light from today.',
+    'What would you tell yourself a year ago?'
+  ];
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+
+  const els = {
+    board: $('#board'),
+    moods: $('#moods'),
+    planchette: $('#planchette'),
+    form: $('#ritual'),
+    text: $('#entry-text'),
+    anchor: $('#entry-anchor'),
+    status: $('#status'),
+    list: $('#whispers'),
+    stats: $('#stats'),
+    tabs: document.querySelectorAll('[data-filter]'),
+    sound: $('#sound-toggle'),
+    demo: $('#demo'),
+    exportBtn: $('#export'),
+    importBtn: $('#import'),
+    importFile: $('#import-file'),
+    about: $('#about'),
+    welcome: $('#welcome'),
+    moon: $('#omen-moon'),
+    streak: $('#omen-streak'),
+    fading: $('#omen-fading'),
+    tide: $('#tide'),
+    omenNote: $('#omen-note'),
+    clear: $('#clear')
+  };
+
+  let entries = load();
+  let filter = 'all';
+
+  /* ---------- storage ---------- */
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter(e => e && typeof e.text === 'string' && typeof e.created === 'number')
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(entries));
+    } catch {
+      say('Your browser would not keep this whisper (storage is blocked).', true);
+    }
+  }
+
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  /* ---------- tiny DOM helper ---------- */
+  function h(tag, attrs = {}, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === false || v == null) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    el.append(...kids);
+    return el;
+  }
+
+  function say(msg, isError = false) {
+    els.status.textContent = msg;
+    els.status.classList.toggle('error', isError);
+  }
+
+  /* ---------- spirit board ---------- */
+  function buildBoard() {
+    MOODS.forEach(m => {
+      const input = h('input', { type: 'radio', name: 'mood', value: m.id });
+      const label = h('label', { class: 'mood' }, input, h('span', { text: m.label }));
+      label.style.setProperty('--c', m.color);
+      els.moods.append(label);
+    });
+    els.moods.addEventListener('change', movePlanchette);
+    window.addEventListener('resize', movePlanchette);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePlanchette);
+  }
+
+  function movePlanchette() {
+    const checked = $('input[name="mood"]:checked', els.moods);
+    if (!checked) {
+      els.planchette.classList.add('idle');
+      return;
+    }
+    const mood = MOODS.find(m => m.id === checked.value);
+    const label = checked.closest('label');
+    const b = els.board.getBoundingClientRect();
+    const l = label.getBoundingClientRect();
+    els.planchette.style.left = (l.left - b.left + l.width / 2) + 'px';
+    els.planchette.style.top = (l.top - b.top + l.height / 2) + 'px';
+    els.planchette.classList.remove('idle');
+    els.board.style.setProperty('--mood', mood.color);
+  }
+
+  /* ---------- fading ---------- */
+  function fadeFor(e) {
+    if (e.anchored) return { o: 1, b: 0 };
+    const age = (Date.now() - e.created) / DAY;
+    const t = Math.min(1, Math.max(0, age / FADE_DAYS));
+    return { o: (1 - t * 0.72).toFixed(2), b: (t * 2.2).toFixed(1) };
+  }
+
+  function fadeNote(e) {
+    if (e.anchored) return '🕯 Bound to the candle. It will not fade.';
+    const left = Math.ceil(FADE_DAYS - (Date.now() - e.created) / DAY);
+    if (left <= 0) return 'Nearly lost to the mist. Anchor it to reclaim it.';
+    return `Fades into mist in ${left} day${left === 1 ? '' : 's'}`;
+  }
+
+  /* ---------- moon & omens ---------- */
+  // Moon phase is calculated on-device from the date (no API, no account).
+  const SYNODIC = 29.530588853;
+  const NEW_MOON_REF = Date.UTC(2000, 0, 6, 18, 14);
+  const PHASES = [
+    ['New Moon', '🌑'], ['Waxing Crescent', '🌒'], ['First Quarter', '🌓'], ['Waxing Gibbous', '🌔'],
+    ['Full Moon', '🌕'], ['Waning Gibbous', '🌖'], ['Last Quarter', '🌗'], ['Waning Crescent', '🌘']
+  ];
+
+  function moonPhase(ts) {
+    const age = ((((ts - NEW_MOON_REF) / DAY) % SYNODIC) + SYNODIC) % SYNODIC;
+    const [name, emoji] = PHASES[Math.round((age / SYNODIC) * 8) % 8];
+    return { name, emoji };
+  }
+
+  const dayKey = d => {
+    const date = new Date(d);
+    return date.getFullYear() + '-' + date.getMonth() + '-' + date.getDate();
+  };
+
+  function streakNights() {
+    const days = new Set(entries.map(e => dayKey(e.created)));
+    const d = new Date();
+    if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1); // a streak survives until a whole day is missed
+    let n = 0;
+    while (days.has(dayKey(d))) {
+      n++;
+      d.setDate(d.getDate() - 1);
+    }
+    return n;
+  }
+
+  function renderOmens() {
+    const moon = moonPhase(Date.now());
+    els.moon.textContent = `${moon.emoji} ${moon.name}`;
+
+    const streak = streakNights();
+    els.streak.textContent = streak === 0 ? 'None yet' : `${streak} night${streak === 1 ? '' : 's'}`;
+
+    const soon = entries.filter(e => {
+      if (e.anchored) return false;
+      const left = FADE_DAYS - (Date.now() - e.created) / DAY;
+      return left > 0 && left <= 7;
+    }).length;
+    els.fading.textContent = soon === 0 ? 'Nothing right now' : `${soon} whisper${soon === 1 ? '' : 's'} within 7 days`;
+
+    const recent = entries.filter(e => Date.now() - e.created <= 30 * DAY);
+    const counts = MOODS.map(m => ({ ...m, n: recent.filter(e => e.mood === m.id).length }));
+    const max = Math.max(1, ...counts.map(c => c.n));
+
+    els.tide.replaceChildren();
+    counts.forEach(c => {
+      const bar = h('span', { class: 'tide-bar' });
+      bar.style.setProperty('--c', c.color);
+      els.tide.append(h('div', { class: 'tide-row' },
+        h('span', { class: 'tide-name', text: c.label }),
+        h('span', { class: 'tide-track' }, bar),
+        h('span', { class: 'tide-count', text: String(c.n) })
+      ));
+      requestAnimationFrame(() => { bar.style.width = ((c.n / max) * 100) + '%'; });
+    });
+
+    if (!recent.length) {
+      els.omenNote.textContent = 'Write a few whispers and your emotional tide will appear here.';
+    } else {
+      const top = counts.slice().sort((a, b) => b.n - a.n)[0];
+      els.omenNote.textContent =
+        `Lately you whisper most often when you feel ${top.label.toLowerCase()}.` +
+        (soon ? ' Anchor any whisper you wish to keep before it fades.' : '');
+    }
+  }
+
+  /* ---------- rendering ---------- */
+  function card(e, isNew) {
+    const mood = MOODS.find(m => m.id === e.mood) || MOODS[0];
+    const { o, b } = fadeFor(e);
+
+    const art = h('article', {
+      class: 'whisper' + (e.anchored ? ' anchored' : '') + (isNew ? ' arrive' : '')
+    });
+    art.style.setProperty('--c', mood.color);
+    art.style.setProperty('--o', o);
+    art.style.setProperty('--b', b);
+
+    const textBtn = h('button', {
+      type: 'button',
+      class: 'whisper-text',
+      'aria-expanded': 'false',
+      title: 'Tap to read the whole whisper',
+      text: e.text,
+      onclick: () => {
+        const open = art.classList.toggle('open');
+        textBtn.setAttribute('aria-expanded', String(open));
+      }
+    });
+
+    let armed = false;
+    let timer = 0;
+    const del = h('button', {
+      type: 'button',
+      class: 'link danger',
+      text: 'Banish',
+      onclick: () => {
+        if (!armed) {
+          armed = true;
+          del.textContent = 'Really banish?';
+          timer = setTimeout(() => { armed = false; del.textContent = 'Banish'; }, 3000);
+          return;
+        }
+        clearTimeout(timer);
+        entries = entries.filter(x => x.id !== e.id);
+        save();
+        render();
+        say('The whisper has been banished.');
+      }
+    });
+
+    const anchorBtn = h('button', {
+      type: 'button',
+      class: 'link',
+      text: e.anchored ? 'Release' : 'Anchor',
+      onclick: () => {
+        entries = entries.map(x => (x.id === e.id ? { ...x, anchored: !x.anchored } : x));
+        save();
+        render();
+        chime(e.anchored ? 330 : 880);
+        say(e.anchored ? 'The candle is snuffed. The whisper may fade.' : 'The whisper is bound to the candle.');
+      }
+    });
+
+    art.append(
+      h('div', { class: 'whisper-top' },
+        h('span', { class: 'chip', text: mood.label }),
+        h('span', { class: 'when' },
+          h('time', {
+            datetime: new Date(e.created).toISOString(),
+            text: new Date(e.created).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+          }),
+          h('span', {
+            class: 'moon',
+            role: 'img',
+            'aria-label': moonPhase(e.created).name,
+            title: moonPhase(e.created).name,
+            text: moonPhase(e.created).emoji
+          })
+        )
+      ),
+      textBtn,
+      h('div', { class: 'whisper-meta' },
+        h('span', { class: 'fade-note', text: fadeNote(e) }),
+        h('div', { class: 'row-actions' }, anchorBtn, del)
+      )
+    );
+    return art;
+  }
+
+  function render(newId) {
+    const shown = entries
+      .filter(e => filter === 'all' || e.anchored)
+      .sort((a, b) => b.created - a.created);
+
+    els.list.replaceChildren();
+    if (!shown.length) {
+      els.list.append(h('p', {
+        class: 'empty',
+        text: filter === 'anchored'
+          ? 'No whispers are anchored yet. Bind one to the candle so it never fades.'
+          : 'The room is silent. Summon your first whisper.'
+      }));
+    } else {
+      shown.forEach(e => els.list.append(card(e, e.id === newId)));
+    }
+
+    const n = entries.length;
+    const a = entries.filter(e => e.anchored).length;
+    els.stats.textContent = `${n} whisper${n === 1 ? '' : 's'} · ${a} anchored`;
+    els.tabs.forEach(t => t.setAttribute('aria-pressed', String(t.dataset.filter === filter)));
+    renderOmens();
+  }
+
+  /* ---------- events ---------- */
+  els.form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const text = els.text.value.trim();
+    const checked = $('input[name="mood"]:checked', els.moods);
+
+    if (!checked) {
+      say('Place the planchette on a mood first.', true);
+      els.board.classList.remove('shake');
+      void els.board.offsetWidth; // restart animation
+      els.board.classList.add('shake');
+      return;
+    }
+    if (!text) {
+      say('The spirits need words to hear.', true);
+      els.text.focus();
+      return;
+    }
+
+    const entry = { id: uid(), text, mood: checked.value, created: Date.now(), anchored: els.anchor.checked };
+    entries.push(entry);
+    save();
+    els.text.value = '';
+    els.anchor.checked = false;
+    els.text.placeholder = pick(PROMPTS);
+    render(entry.id);
+    say('Your whisper drifts into the dark.');
+    chime(entry.anchored ? 880 : 520);
+  });
+
+  els.text.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) els.form.requestSubmit();
+  });
+
+  els.tabs.forEach(t => t.addEventListener('click', () => {
+    filter = t.dataset.filter;
+    render();
+  }));
+
+  els.demo.addEventListener('click', () => {
+    const now = Date.now();
+    const seeds = [
+      [1,  'serene',    'The house was quiet tonight and, for once, the quiet felt kind.', false],
+      [5,  'restless',  'I keep rearranging the same three thoughts like furniture in a dark room.', false],
+      [12, 'grateful',  'A stranger held the door. It is absurd how long that small warmth stayed with me.', false],
+      [21, 'anxious',   'Something in the hallway creaks whenever I think about the deadline. Probably just the house. Probably.', false],
+      [27, 'haunted',   'I dreamt of the old apartment again. Every door opened onto the same room.', false],
+      [45, 'hopeful',   'Today I decided to start again. Written here so the candle remembers, even if I do not.', true]
+    ];
+    seeds.forEach(([daysAgo, mood, text, anchored], i) => {
+      entries.push({ id: uid() + i, text, mood, anchored, created: now - daysAgo * DAY - i * 3600000 });
+    });
+    save();
+    render();
+    say('Old spirits stir. Hover over the faded ones to read them.');
+  });
+
+  els.exportBtn.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: 'seance-journal.json' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    say('Your whispers have been exported.');
+  });
+
+  els.clear.addEventListener('click', () => {
+    if (!entries.length) return say('There is nothing to banish.');
+    if (confirm('Banish every whisper? This cannot be undone.')) {
+      entries = [];
+      save();
+      render();
+      say('The room is empty once more.');
+    }
+  });
+
+  /* ---------- import a backup ---------- */
+  els.importBtn.addEventListener('click', () => els.importFile.click());
+
+  els.importFile.addEventListener('change', async () => {
+    const file = els.importFile.files[0];
+    els.importFile.value = '';
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data)) throw new Error('not a list');
+      const moodIds = new Set(MOODS.map(m => m.id));
+      const seen = new Set(entries.map(e => e.id + '|' + e.created));
+      let added = 0;
+      data.forEach(raw => {
+        if (!raw || typeof raw.text !== 'string' || !raw.text.trim()) return;
+        const created = Number(raw.created);
+        if (!Number.isFinite(created)) return;
+        const entry = {
+          id: typeof raw.id === 'string' && raw.id ? raw.id : uid(),
+          text: raw.text.trim().slice(0, 2000),
+          mood: moodIds.has(raw.mood) ? raw.mood : MOODS[0].id,
+          created,
+          anchored: raw.anchored === true
+        };
+        const key = entry.id + '|' + entry.created;
+        if (seen.has(key)) return;
+        seen.add(key);
+        entries.push(entry);
+        added++;
+      });
+      save();
+      render();
+      say(added
+        ? `${added} whisper${added === 1 ? '' : 's'} returned from the other side.`
+        : 'No new whispers were found in that file.');
+    } catch {
+      say('That file could not be read. Choose a JSON file exported from Séance Journal.', true);
+    }
+  });
+
+  /* ---------- welcome dialog (first visit, and from the footer) ---------- */
+  const WELCOMED_KEY = 'seance-journal-welcomed';
+  const canDialog = typeof els.welcome.showModal === 'function';
+
+  els.about.addEventListener('click', () => { if (canDialog) els.welcome.showModal(); });
+  els.welcome.addEventListener('close', () => {
+    try { localStorage.setItem(WELCOMED_KEY, '1'); } catch { /* storage blocked: fine */ }
+  });
+
+  /* ---------- lantern that follows the cursor ---------- */
+  let raf = 0;
+  window.addEventListener('pointermove', ev => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const s = document.documentElement.style;
+      s.setProperty('--mx', ev.clientX + 'px');
+      s.setProperty('--my', ev.clientY + 'px');
+    });
+  }, { passive: true });
+
+  /* ---------- sound (optional, off by default) ---------- */
+  let ac = null;
+  let master = null;
+  let nodes = [];
+
+  function startSound() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return false;
+    ac = ac || new Ctx();
+    if (ac.resume) ac.resume();
+
+    master = ac.createGain();
+    master.gain.value = 0;
+    master.connect(ac.destination);
+    master.gain.linearRampToValueAtTime(0.35, ac.currentTime + 2);
+
+    [55, 82.4, 110.3].forEach((freq, i) => {
+      const osc = ac.createOscillator();
+      osc.type = i === 0 ? 'triangle' : 'sine';
+      osc.frequency.value = freq;
+      const g = ac.createGain();
+      const base = [0.35, 0.2, 0.08][i];
+      g.gain.value = base;
+      const lfo = ac.createOscillator();
+      lfo.frequency.value = 0.05 + i * 0.03;
+      const lg = ac.createGain();
+      lg.gain.value = base * 0.5;
+      lfo.connect(lg);
+      lg.connect(g.gain);
+      osc.connect(g);
+      g.connect(master);
+      osc.start();
+      lfo.start();
+      nodes.push(osc, lfo);
+    });
+
+    // a low, hollow wind
+    const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const noise = ac.createBufferSource();
+    noise.buffer = buf;
+    noise.loop = true;
+    const lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 380;
+    const ng = ac.createGain();
+    ng.gain.value = 0.04;
+    noise.connect(lp);
+    lp.connect(ng);
+    ng.connect(master);
+    noise.start();
+    nodes.push(noise);
+    return true;
+  }
+
+  function stopSound() {
+    if (!master) return;
+    const m = master;
+    const old = nodes;
+    master = null;
+    nodes = [];
+    m.gain.linearRampToValueAtTime(0, ac.currentTime + 0.6);
+    setTimeout(() => {
+      old.forEach(n => { try { n.stop(); } catch { /* already stopped */ } });
+      m.disconnect();
+    }, 700);
+  }
+
+  function chime(freq) {
+    if (!ac || !master) return;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.4, ac.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 1.8);
+    osc.connect(g);
+    g.connect(master);
+    osc.start();
+    osc.stop(ac.currentTime + 1.9);
+  }
+
+  els.sound.addEventListener('click', () => {
+    const on = els.sound.getAttribute('aria-pressed') === 'true';
+    if (on) {
+      stopSound();
+    } else if (!startSound()) {
+      return say('Your browser cannot conjure sound.', true);
+    }
+    els.sound.setAttribute('aria-pressed', String(!on));
+    els.sound.textContent = on ? 'Sound: off' : 'Sound: on';
+  });
+
+  /* ---------- go ---------- */
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  els.text.placeholder = pick(PROMPTS);
+  buildBoard();
+  render();
+
+  let welcomed = false;
+  try { welcomed = localStorage.getItem(WELCOMED_KEY) === '1'; } catch { /* storage blocked */ }
+  if (!welcomed && canDialog) els.welcome.showModal();
+
+  // Installable + works offline (needs http/https, so it is skipped on file://)
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* offline mode is a bonus */ });
+  }
+})();

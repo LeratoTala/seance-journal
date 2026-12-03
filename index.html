@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Séance Journal</title>
+  <meta name="description" content="A haunted journal. Summon your thoughts on a spirit board, and watch unanchored memories fade into the mist.">
+  <meta name="theme-color" content="#07060a">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Atmosphere layers (purely decorative) -->
+  <div class="fog fog-a" aria-hidden="true"></div>
+  <div class="fog fog-b" aria-hidden="true"></div>
+  <div class="lantern" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <a class="skip" href="#entry-text">Skip to writing</a>
+
+  <header class="masthead">
+    <p class="kicker">A journal for the living &amp; the lingering</p>
+    <h1>S<span class="flick">é</span>ance Journal</h1>
+    <p class="tagline">Summon a thought. Name its mood. Anchor what matters, or let it fade into the mist.</p>
+  </header>
+
+  <main class="wrap">
+    <!-- LEFT: the ritual -->
+    <section class="panel ritual" aria-labelledby="ritual-title">
+      <h2 id="ritual-title">The Ritual</h2>
+
+      <div class="board" id="board">
+        <p class="board-title" id="board-title">Place the planchette upon a mood</p>
+        <div class="moods" id="moods" role="radiogroup" aria-labelledby="board-title"></div>
+        <div class="planchette idle" id="planchette" aria-hidden="true">
+          <svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg" focusable="false">
+            <path class="p-body" d="M80 4C120 4 156 30 156 56C156 82 120 96 80 96C40 96 4 82 4 56C4 30 40 4 80 4Z"/>
+            <ellipse class="p-lens" cx="80" cy="52" rx="46" ry="20"/>
+            <path class="p-tip" d="M80 4L72 -6L88 -6Z"/>
+          </svg>
+        </div>
+      </div>
+
+      <form id="ritual" autocomplete="off">
+        <label class="field-label" for="entry-text">Speak to the dark</label>
+        <textarea id="entry-text" maxlength="2000" rows="6" required></textarea>
+
+        <label class="check">
+          <input type="checkbox" id="entry-anchor">
+          <span>🕯 Anchor this whisper so it never fades</span>
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="btn">Summon</button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+
+    <!-- RIGHT: the whispers -->
+    <section class="panel whispers-panel" aria-labelledby="whispers-title">
+      <div class="whispers-head">
+        <h2 id="whispers-title">The Whispers</h2>
+        <div class="tabs" role="group" aria-label="Filter whispers">
+          <button type="button" class="tab" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="tab" data-filter="anchored" aria-pressed="false">Anchored</button>
+        </div>
+      </div>
+      <p class="stats" id="stats"></p>
+      <div class="whispers" id="whispers"></div>
+    </section>
+
+    <!-- BELOW: the omens (insights) -->
+    <section class="panel omens" aria-labelledby="omens-title">
+      <h2 id="omens-title">The Omens</h2>
+      <div class="omens-grid">
+        <div class="omen">
+          <p class="omen-label">Tonight's moon</p>
+          <p class="omen-value" id="omen-moon"></p>
+        </div>
+        <div class="omen">
+          <p class="omen-label">Nights in a row</p>
+          <p class="omen-value" id="omen-streak"></p>
+        </div>
+        <div class="omen">
+          <p class="omen-label">Fading soon</p>
+          <p class="omen-value" id="omen-fading"></p>
+        </div>
+      </div>
+      <h3 class="tide-title">Your emotional tide · last 30 days</h3>
+      <div class="tide" id="tide"></div>
+      <p class="omen-note" id="omen-note"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <button type="button" class="link" id="sound-toggle" aria-pressed="false">Sound: off</button>
+    <span aria-hidden="true">·</span>
+    <button type="button" class="link" id="demo">Summon old spirits (demo)</button>
+    <span aria-hidden="true">·</span>
+    <button type="button" class="link" id="export">Export as JSON</button>
+    <span aria-hidden="true">·</span>
+    <button type="button" class="link" id="import">Import JSON</button>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+    <span aria-hidden="true">·</span>
+    <button type="button" class="link" id="about">How it works</button>
+    <span aria-hidden="true">·</span>
+    <button type="button" class="link danger" id="clear">Banish everything</button>
+    <p class="fine">Your whispers never leave this browser. They are stored locally and nowhere else.</p>
+    <p class="fine">A reflective tool, not a substitute for professional support. If you are struggling, please reach out to someone you trust or a local support service.</p>
+  </footer>
+
+  <dialog id="welcome" aria-labelledby="welcome-title">
+    <form method="dialog">
+      <h2 id="welcome-title">Welcome to the séance</h2>
+      <ol class="how">
+        <li><strong>Choose a mood.</strong> Move the planchette to the word that fits how you feel.</li>
+        <li><strong>Whisper.</strong> Write as much or as little as you like, then press Summon.</li>
+        <li><strong>Anchor what matters.</strong> Unanchored whispers blur and fade over 30 days. Anchored ones stay clear forever.</li>
+      </ol>
+      <p class="dlg-note">Everything stays in this browser and nothing is uploaded. You can export a backup any time from the footer.</p>
+      <p class="dlg-note">Séance Journal is a reflective tool, not a substitute for professional support. If you are struggling, please reach out to someone you trust or a local support service.</p>
+      <button class="btn" value="close">Enter the séance</button>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
