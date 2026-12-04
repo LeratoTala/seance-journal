@@ -228,7 +228,7 @@ Séance Journal is a reflective tool, not a substitute for professional support.
 - **Fonts:** Cinzel, Cinzel Decorative and IM Fell English, loaded from Google Fonts. All three are licensed under the SIL Open Font License 1.1. If the fonts cannot load, the app falls back to Georgia.
 - **No other APIs, SDKs, datasets or libraries.** Moon phase is calculated in `app.js` from a standard approximation of the lunar cycle.
 - **Pre-existing work:** None. The project was created during the submission period.
-- **AI assistance:** The entire frontend (HTML, CSS, JavaScript) and backend were built with Kiro.
+- **AI assistance:** The entire frontend (HTML, CSS, JavaScript) and backend were built with Kiro. See [KIRO_USAGE.md](KIRO_USAGE.md) for a detailed breakdown of the development strategy, AI collaboration moments, and Kiro features used.
 
 ---
 
