@@ -1,6 +1,6 @@
 /* Séance Journal service worker: network-first, falls back to the cache when offline. */
-const CACHE = 'seance-journal-v2';
-const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'icon.svg', 'manifest.webmanifest'];
+const CACHE = 'seance-journal-v3';
+const ASSETS = ['./', 'index.html', 'style.css', 'themes.css', 'app.js', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
