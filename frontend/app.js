@@ -181,6 +181,13 @@
 
     const streak = streakNights();
     els.streak.textContent = streak === 0 ? 'None yet' : `${streak} night${streak === 1 ? '' : 's'}`;
+    if ([7, 14, 21, 30, 60, 100].includes(streak)) {
+      els.streak.setAttribute('title', `${streak}-night milestone! The spirits have taken notice.`);
+      els.streak.classList.add('milestone');
+    } else {
+      els.streak.removeAttribute('title');
+      els.streak.classList.remove('milestone');
+    }
 
     const soon = entries.filter(e => {
       if (e.anchored) return false;
@@ -273,6 +280,14 @@
       }
     });
 
+    const shareBtn = h('button', {
+      type: 'button',
+      class: 'link',
+      text: 'Share',
+      title: 'Share this whisper as an image (no personal data)',
+      onclick: () => shareWhisper(e)
+    });
+
     art.append(
       h('div', { class: 'whisper-top' },
         h('span', { class: 'chip', text: mood.label }),
@@ -293,7 +308,7 @@
       textBtn,
       h('div', { class: 'whisper-meta' },
         h('span', { class: 'fade-note', text: fadeNote(e) }),
-        h('div', { class: 'row-actions' }, anchorBtn, del)
+        h('div', { class: 'row-actions' }, anchorBtn, shareBtn, del)
       )
     );
     return art;
@@ -306,12 +321,20 @@
 
     els.list.replaceChildren();
     if (!shown.length) {
-      els.list.append(h('p', {
-        class: 'empty',
-        text: filter === 'anchored'
+      const emptyCandle = `<svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="empty-candle">
+        <rect x="28" y="55" width="24" height="50" rx="3" fill="currentColor" opacity=".25"/>
+        <rect x="28" y="55" width="24" height="50" rx="3" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/>
+        <line x1="40" y1="55" x2="40" y2="45" stroke="currentColor" stroke-width="1.5" opacity=".5"/>
+        <ellipse cx="40" cy="43" rx="5" ry="7" fill="var(--ember)" opacity=".7"/>
+        <ellipse cx="40" cy="40" rx="3" ry="4" fill="#fff9e0" opacity=".9"/>
+        <ellipse cx="40" cy="43" rx="8" ry="10" fill="var(--ember)" opacity=".12"/>
+      </svg>`;
+      const wrapper = h('div', { class: 'empty' });
+      wrapper.innerHTML = emptyCandle;
+      wrapper.append(h('p', { text: filter === 'anchored'
           ? 'No whispers are anchored yet. Bind one to the candle so it never fades.'
-          : 'The room is silent. Summon your first whisper.'
-      }));
+          : 'The room is silent. Summon your first whisper.' }));
+      els.list.append(wrapper);
     } else {
       shown.forEach(e => els.list.append(card(e, e.id === newId)));
     }
@@ -556,6 +579,116 @@
     els.sound.setAttribute('aria-pressed', String(!on));
     els.sound.textContent = on ? 'Sound: off' : 'Sound: on';
   });
+
+  /* ---------- share whisper as image ---------- */
+  function shareWhisper(e) {
+    const mood = MOODS.find(m => m.id === e.mood) || MOODS[0];
+    const moon = moonPhase(e.created);
+    const theme = document.documentElement.getAttribute('data-theme') || 'gothic';
+    
+    // Get theme colors from computed styles
+    const root = getComputedStyle(document.documentElement);
+    const bg = root.getPropertyValue('--bg').trim();
+    const ink = root.getPropertyValue('--ink').trim();
+    const moodColor = mood.color;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 800;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+
+    // Background with subtle gradient
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    grad.addColorStop(0, bg);
+    grad.addColorStop(1, blendColor(bg, '#000000', 0.3));
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Border glow
+    ctx.strokeStyle = moodColor;
+    ctx.lineWidth = 3;
+    ctx.shadowColor = moodColor;
+    ctx.shadowBlur = 20;
+    ctx.strokeRect(30, 30, canvas.width - 60, canvas.height - 60);
+    ctx.shadowBlur = 0;
+
+    // Title
+    ctx.fillStyle = moodColor;
+    ctx.font = 'bold 32px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Séance Journal', canvas.width / 2, 90);
+
+    // Mood chip
+    ctx.font = '18px Georgia, serif';
+    ctx.fillStyle = moodColor;
+    ctx.fillText(mood.label.toUpperCase(), canvas.width / 2, 130);
+
+    // Whisper text (wrapped)
+    ctx.fillStyle = ink;
+    ctx.font = '24px Georgia, serif';
+    ctx.textAlign = 'left';
+    const maxWidth = canvas.width - 120;
+    const lineHeight = 36;
+    const words = e.text.split(' ');
+    let line = '';
+    let y = 200;
+    
+    for (let i = 0; i < words.length; i++) {
+      const testLine = line + words[i] + ' ';
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > maxWidth && i > 0) {
+        ctx.fillText(line, 60, y);
+        line = words[i] + ' ';
+        y += lineHeight;
+        if (y > 480) { // Stop if too long
+          ctx.fillText('...', 60, y);
+          break;
+        }
+      } else {
+        line = testLine;
+      }
+    }
+    if (y <= 480) ctx.fillText(line, 60, y);
+
+    // Moon phase and date at bottom
+    ctx.font = '16px Georgia, serif';
+    ctx.fillStyle = root.getPropertyValue('--muted').trim();
+    ctx.textAlign = 'center';
+    const dateStr = new Date(e.created).toLocaleDateString(undefined, { 
+      year: 'numeric', month: 'long', day: 'numeric' 
+    });
+    ctx.fillText(`${moon.emoji} ${moon.name} · ${dateStr}`, canvas.width / 2, canvas.height - 50);
+
+    // Watermark
+    ctx.font = 'italic 14px Georgia, serif';
+    ctx.fillStyle = root.getPropertyValue('--muted').trim();
+    ctx.fillText('seance-journal', canvas.width / 2, canvas.height - 20);
+
+    // Download
+    canvas.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = h('a', { 
+        href: url, 
+        download: `whisper-${e.id}.png` 
+      });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      say('Whisper rendered as image. Share it wherever you wish.');
+    });
+  }
+
+  // Helper: blend two hex colors
+  function blendColor(c1, c2, ratio) {
+    const hex = s => parseInt(s.slice(1), 16);
+    const r1 = (hex(c1) >> 16) & 0xff, g1 = (hex(c1) >> 8) & 0xff, b1 = hex(c1) & 0xff;
+    const r2 = (hex(c2) >> 16) & 0xff, g2 = (hex(c2) >> 8) & 0xff, b2 = hex(c2) & 0xff;
+    const r = Math.round(r1 + (r2 - r1) * ratio);
+    const g = Math.round(g1 + (g2 - g1) * ratio);
+    const b = Math.round(b1 + (b2 - b1) * ratio);
+    return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+  }
 
   /* ---------- themes ---------- */
   const THEMES = [

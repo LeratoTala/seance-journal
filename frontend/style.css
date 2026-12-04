@@ -424,6 +424,11 @@ textarea:focus {
 .row-actions { display: flex; gap: .9rem; }
 
 .empty { margin: 1.5rem 0; text-align: center; font-style: italic; color: var(--muted); }
+.empty-candle { width: 80px; height: 120px; margin: 0 auto 1rem; display: block; color: var(--muted); animation: candle-flicker 3s ease-in-out infinite; }
+@keyframes candle-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .85; }
+}
 
 /* ---------- Footer & link buttons ---------- */
 .link {
@@ -469,7 +474,12 @@ textarea:focus {
   text-transform: uppercase;
   color: var(--muted);
 }
-.omen-value { margin: 0; font-size: 1.25rem; color: var(--ink); }
+.omen-value { margin: 0; font-size: 1.25rem; color: var(--ink); transition: color .3s, text-shadow .3s; }
+.omen-value.milestone { color: var(--ember); text-shadow: 0 0 12px var(--ember); animation: glow-pulse 2s ease-in-out 3; }
+@keyframes glow-pulse {
+  0%, 100% { text-shadow: 0 0 12px var(--ember); }
+  50% { text-shadow: 0 0 24px var(--ember), 0 0 36px var(--ember); }
+}
 
 .tide-title {
   margin: 0 0 .8rem;

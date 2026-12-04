@@ -17,6 +17,8 @@ It is for anyone who wants a private, low-pressure place to wind down and notice
 | **Spirit board + planchette** | Pick your mood. The planchette drifts to the word you choose and glows in that mood's colour. |
 | **Fading whispers** | Entries you don't anchor slowly blur and dim over 30 days, so you see what you've let slip. Hover, focus or tap one to read it clearly. |
 | **Anchoring** | Bind a whisper to the candle and it never fades. A filter shows only anchored entries. |
+| **Share anonymously** | Export any whisper as a styled PNG image with no personal data — share your reflection, keep your privacy. |
+| **Streak milestones** | Hit 7, 14, 30, 60, or 100 nights in a row and the app celebrates with you. |
 | **Themes** | Choose from 5 visual themes: Gothic Dark (default), Deep Ocean, Enchanted Forest, Blood Moon, and Parchment (light mode). |
 | **Lantern cursor** | A flickering candle glow follows your pointer across the page. |
 | **Fog, grain, vignette** | Layered atmosphere behind the interface. Contrast stays high so everything is readable. |
@@ -24,7 +26,7 @@ It is for anyone who wants a private, low-pressure place to wind down and notice
 | **The Omens** | Your nightly streak, a 30-day mood tide chart, how many whispers will fade within 7 days, and a plain-language reflection. |
 | **Moon phase** | Calculated on-device from the date and shown on every whisper and in the Omens. No API or account needed. |
 
-Also included: a first-visit welcome dialog, a demo data button ("Summon old spirits") so you can see the fading right away, JSON export and import for backups, two-step delete, `Ctrl/Cmd + Enter` to submit, and an installable, offline-capable PWA (when served over http/https).
+Also included: a first-visit welcome dialog, a demo data button ("Summon old spirits") so you can see the fading right away, JSON export and import for backups, two-step delete, `Ctrl/Cmd + Enter` to submit, **anonymous whisper sharing as styled images**, and an installable, offline-capable PWA (when served over http/https).
 
 ## Accessibility
 
