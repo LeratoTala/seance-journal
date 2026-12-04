@@ -47,10 +47,14 @@ This document explains the Kiro development strategy behind Séance Journal, sho
 - Service worker, PWA manifest, theme system
 
 ### ✅ **Steering Files** (.kiro/steering/)
-We used `product.md`, `structure.md`, and `tech.md` as project context. These ensured:
+We used `product.md`, `structure.md`, `tech.md`, `analytics.md`, and `prompts.md` as project context. These ensured:
 - Consistent design language ("Every haunting has a job — no decoration-only spooky features")
 - Technical constraints (vanilla JS, no build step, accessibility required)
 - Architecture decisions (Flask blueprints, one concern per file)
+- **Analytics strategy:** Non-judgmental insights, privacy-preserving computation
+- **Writing prompts philosophy:** Mood-aware, never generic, poetic but not precious
+
+**Result:** Kiro generated 8 mood-specific prompt sets (40+ prompts total) and 4 deep insight metrics that all followed the steering principles without manual correction.
 
 ### ✅ **Iterative Refinement**
 - Fixed SQLAlchemy deprecation warnings (`.get()` → `session.get()`)
@@ -61,7 +65,7 @@ We used `product.md`, `structure.md`, and `tech.md` as project context. These en
 - **Custom agents:** Could have created a "theme designer" agent that generates new palettes on demand
 - **MCP servers:** Could integrate a local mood tracking database or calendar sync
 - **Hooks:** Could auto-run tests on every commit, or auto-generate changelog from commit messages
-- **Vibe coding sessions:** Most code came from direct instructions, not exploratory conversations
+- ~~**Vibe coding sessions:** Most code came from direct instructions, not exploratory conversations~~ **UPDATE: Used steering files to guide analytics and prompt generation — Kiro autonomously created 40+ mood-specific prompts following the design philosophy**
 
 ---
 
@@ -86,6 +90,16 @@ We used `product.md`, `structure.md`, and `tech.md` as project context. These en
 **Human:** "All the themes are dark. What about people who journal in daylight?"
 **Kiro:** "Let's add a light theme: aged parchment background, sepia ink, dusty brown accents. We'll flip `color-scheme: light` so native scrollbars and checkboxes match."
 **Result:** Accessibility win — dark mode isn't always the answer.
+
+### 5. **Mood-aware writing prompts via steering**
+**Steering file:** `prompts.md` defined the philosophy ("poetic but not precious", "never generic")
+**Kiro:** Generated 40+ mood-specific prompts following the rules — "What lingers in the room tonight?" for the default, "What are you circling around?" for restless, "Name what you are carrying" for anxious.
+**Result:** Prompts update live as the planchette moves. The textarea never shows a blank page.
+
+### 6. **Non-judgmental analytics via steering**
+**Steering file:** `analytics.md` defined the anti-patterns ("no gamification", "no prescriptive advice")
+**Kiro:** Built 4 deep insights (most active time, longest streak, anchoring rate, mood pattern) that all show patterns without judging them. The pattern detector says "you've been consistently restless" not "you should feel better."
+**Result:** Analytics panel that respects the app's reflective tone.
 
 ---
 

@@ -18,13 +18,55 @@
     { id: 'haunted',   label: 'Haunted',   color: '#e0645c' }
   ];
 
-  const PROMPTS = [
-    'What lingers in the room tonight?',
-    'Whisper something you have not said aloud…',
-    'Who or what is haunting your thoughts?',
-    'Name one small light from today.',
-    'What would you tell yourself a year ago?'
-  ];
+  const PROMPTS = {
+    default: [
+      'What lingers in the room tonight?',
+      'Whisper something you have not said aloud…',
+      'Who or what is haunting your thoughts?',
+      'Name one small light from today.',
+      'What would you tell yourself a year ago?'
+    ],
+    serene: [
+      'What brought you this stillness?',
+      'Describe the quiet around you.',
+      'What can you let go of tonight?'
+    ],
+    joyful: [
+      'What made you feel most alive today?',
+      'Who do you want to share this with?',
+      'What small thing sparked this?'
+    ],
+    grateful: [
+      'Who are you grateful for right now?',
+      'What almost went unnoticed today?',
+      'What would you miss if it were gone?'
+    ],
+    hopeful: [
+      'What are you reaching toward?',
+      'What would change everything?',
+      'What does the best version of tomorrow look like?'
+    ],
+    restless: [
+      'What is unfinished in your mind?',
+      'What are you circling around?',
+      'What would settle this?'
+    ],
+    anxious: [
+      'Name what you are carrying right now.',
+      'What is the smallest next step?',
+      'What would you say to a friend feeling this?'
+    ],
+    sorrowful: [
+      'What are you mourning, even quietly?',
+      'What do you wish had been different?',
+      'What do you still need to say?'
+    ],
+    haunted: [
+      'What keeps returning?',
+      'What from the past still has a hold on you?',
+      'What would it mean to put this down?'
+    ]
+  };
 
   const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -49,8 +91,15 @@
     moon: $('#omen-moon'),
     streak: $('#omen-streak'),
     fading: $('#omen-fading'),
+    omenTotal: $('#omen-total'),
+    omenAnchored: $('#omen-anchored'),
+    omenLength: $('#omen-length'),
     tide: $('#tide'),
     omenNote: $('#omen-note'),
+    insightTime: $('#insight-time'),
+    insightBestStreak: $('#insight-best-streak'),
+    insightAnchorRate: $('#insight-anchor-rate'),
+    insightPattern: $('#insight-pattern'),
     clear: $('#clear')
   };
 
@@ -107,7 +156,12 @@
       label.style.setProperty('--c', m.color);
       els.moods.append(label);
     });
-    els.moods.addEventListener('change', movePlanchette);
+    els.moods.addEventListener('change', e => {
+      movePlanchette();
+      const moodId = e.target.value;
+      const prompts = PROMPTS[moodId] || PROMPTS.default;
+      els.text.placeholder = pick(prompts);
+    });
     window.addEventListener('resize', movePlanchette);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePlanchette);
   }
@@ -141,6 +195,60 @@
     const left = Math.ceil(FADE_DAYS - (Date.now() - e.created) / DAY);
     if (left <= 0) return 'Nearly lost to the mist. Anchor it to reclaim it.';
     return `Fades into mist in ${left} day${left === 1 ? '' : 's'}`;
+  }
+
+  /* ---------- analytics & insights ---------- */
+  function longestStreak() {
+    if (!entries.length) return 0;
+    const days = entries.map(e => dayKey(e.created)).sort();
+    const unique = [...new Set(days)];
+    let best = 0, current = 1;
+    for (let i = 1; i < unique.length; i++) {
+      const prev = new Date(unique[i - 1]);
+      const curr = new Date(unique[i]);
+      const diff = Math.floor((curr - prev) / DAY);
+      if (diff === 1) {
+        current++;
+        best = Math.max(best, current);
+      } else {
+        current = 1;
+      }
+    }
+    return Math.max(best, current);
+  }
+
+  function mostActiveHour() {
+    if (!entries.length) return null;
+    const hours = entries.map(e => new Date(e.created).getHours());
+    const counts = {};
+    hours.forEach(h => counts[h] = (counts[h] || 0) + 1);
+    const max = Math.max(...Object.values(counts));
+    const hour = Object.keys(counts).find(k => counts[k] === max);
+    const h = parseInt(hour);
+    if (h >= 22 || h < 4) return 'late night (10pm-4am)';
+    if (h >= 4 && h < 12) return 'morning (4am-12pm)';
+    if (h >= 12 && h < 18) return 'afternoon (12pm-6pm)';
+    return 'evening (6pm-10pm)';
+  }
+
+  function anchorRate() {
+    if (!entries.length) return 0;
+    return Math.round((entries.filter(e => e.anchored).length / entries.length) * 100);
+  }
+
+  function detectPattern() {
+    if (entries.length < 5) return 'Too few whispers to detect a pattern yet.';
+    const recent = entries.slice(-10);
+    const moods = recent.map(e => e.mood);
+    const counts = {};
+    moods.forEach(m => counts[m] = (counts[m] || 0) + 1);
+    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const top = sorted[0];
+    const topMood = MOODS.find(m => m.id === top[0]);
+    
+    if (top[1] >= 5) return `You've been consistently ${topMood.label.toLowerCase()} lately.`;
+    if (sorted.length >= 3) return `Your moods are varied — a sign of emotional range.`;
+    return `Recent entries lean ${topMood.label.toLowerCase()}.`;
   }
 
   /* ---------- moon & omens ---------- */
@@ -195,6 +303,22 @@
       return left > 0 && left <= 7;
     }).length;
     els.fading.textContent = soon === 0 ? 'Nothing right now' : `${soon} whisper${soon === 1 ? '' : 's'} within 7 days`;
+
+    // New stats
+    const n = entries.length;
+    const a = entries.filter(e => e.anchored).length;
+    els.omenTotal.textContent = n === 0 ? 'None yet' : `${n} whisper${n === 1 ? '' : 's'}`;
+    els.omenAnchored.textContent = a === 0 ? 'None yet' : `${a} (${n ? Math.round((a / n) * 100) : 0}%)`;
+    const totalWords = entries.reduce((sum, e) => sum + e.text.trim().split(/\s+/).filter(Boolean).length, 0);
+    els.omenLength.textContent = n ? `${Math.round(totalWords / n)} words` : 'No data';
+
+    // Deep insights
+    const hour = mostActiveHour();
+    els.insightTime.textContent = hour || 'Not enough data';
+    const best = longestStreak();
+    els.insightBestStreak.textContent = best ? `${best} night${best === 1 ? '' : 's'}` : 'Not yet';
+    els.insightAnchorRate.textContent = n ? `${anchorRate()}% of whispers kept` : 'No data';
+    els.insightPattern.textContent = detectPattern();
 
     const recent = entries.filter(e => Date.now() - e.created <= 30 * DAY);
     const counts = MOODS.map(m => ({ ...m, n: recent.filter(e => e.mood === m.id).length }));
@@ -370,7 +494,11 @@
     save();
     els.text.value = '';
     els.anchor.checked = false;
-    els.text.placeholder = pick(PROMPTS);
+    
+    // Set next prompt based on the mood just chosen
+    const nextPrompts = PROMPTS[checked.value] || PROMPTS.default;
+    els.text.placeholder = pick(nextPrompts);
+    
     render(entry.id);
     say('Your whisper drifts into the dark.');
     chime(entry.anchored ? 880 : 520);
@@ -404,14 +532,28 @@
   });
 
   els.exportBtn.addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+    const exportData = {
+      version: '1.0',
+      exported: new Date().toISOString(),
+      theme: document.documentElement.getAttribute('data-theme') || 'gothic',
+      stats: {
+        total: entries.length,
+        anchored: entries.filter(e => e.anchored).length,
+        currentStreak: streakNights(),
+        longestStreak: longestStreak(),
+        anchoringRate: anchorRate()
+      },
+      entries: entries
+    };
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    const a = h('a', { href: url, download: 'seance-journal.json' });
+    const timestamp = new Date().toISOString().slice(0, 10);
+    const a = h('a', { href: url, download: `seance-journal-${timestamp}.json` });
     document.body.append(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    say('Your whispers have been exported.');
+    say('Your whispers have been exported with metadata.');
   });
 
   els.clear.addEventListener('click', () => {
@@ -433,11 +575,28 @@
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      if (!Array.isArray(data)) throw new Error('not a list');
+      
+      // Handle both old format (array) and new format (object with metadata)
+      let importEntries = [];
+      if (Array.isArray(data)) {
+        importEntries = data; // Old format
+      } else if (data.entries && Array.isArray(data.entries)) {
+        importEntries = data.entries; // New format with metadata
+        if (data.stats) {
+          say(`Import from ${new Date(data.exported).toLocaleDateString()}. Previous stats: ${data.stats.total} whispers, ${data.stats.currentStreak} day streak.`);
+        }
+      } else {
+        throw new Error('not a valid export');
+      }
+      
+      if (!importEntries.length) {
+        return say('That file contains no whispers.', true);
+      }
+      
       const moodIds = new Set(MOODS.map(m => m.id));
       const seen = new Set(entries.map(e => e.id + '|' + e.created));
       let added = 0;
-      data.forEach(raw => {
+      importEntries.forEach(raw => {
         if (!raw || typeof raw.text !== 'string' || !raw.text.trim()) return;
         const created = Number(raw.created);
         if (!Number.isFinite(created)) return;
@@ -456,9 +615,11 @@
       });
       save();
       render();
-      say(added
-        ? `${added} whisper${added === 1 ? '' : 's'} returned from the other side.`
-        : 'No new whispers were found in that file.');
+      if (added === 0) {
+        say('No new whispers were found in that file.');
+      } else {
+        say(`${added} whisper${added === 1 ? '' : 's'} returned from the other side.`);
+      }
     } catch {
       say('That file could not be read. Choose a JSON file exported from Séance Journal.', true);
     }
@@ -723,7 +884,7 @@
   /* ---------- go ---------- */
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-  els.text.placeholder = pick(PROMPTS);
+  els.text.placeholder = pick(PROMPTS.default);
   buildBoard();
   render();
 

@@ -92,10 +92,47 @@
           <p class="omen-label">Fading soon</p>
           <p class="omen-value" id="omen-fading"></p>
         </div>
+        <div class="omen">
+          <p class="omen-label">Total whispers</p>
+          <p class="omen-value" id="omen-total"></p>
+        </div>
+        <div class="omen">
+          <p class="omen-label">Anchored</p>
+          <p class="omen-value" id="omen-anchored"></p>
+        </div>
+        <div class="omen">
+          <p class="omen-label">Average length</p>
+          <p class="omen-value" id="omen-length"></p>
+        </div>
       </div>
       <h3 class="tide-title">Your emotional tide · last 30 days</h3>
       <div class="tide" id="tide"></div>
       <p class="omen-note" id="omen-note"></p>
+      
+      <details class="insights" id="insights-panel">
+        <summary class="insights-summary">
+          <span class="insights-icon">📊</span>
+          <span>Deep Insights</span>
+        </summary>
+        <div class="insights-content">
+          <div class="insight-row">
+            <strong>Most active time:</strong>
+            <span id="insight-time"></span>
+          </div>
+          <div class="insight-row">
+            <strong>Longest streak:</strong>
+            <span id="insight-best-streak"></span>
+          </div>
+          <div class="insight-row">
+            <strong>Anchoring rate:</strong>
+            <span id="insight-anchor-rate"></span>
+          </div>
+          <div class="insight-row">
+            <strong>Pattern:</strong>
+            <span id="insight-pattern"></span>
+          </div>
+        </div>
+      </details>
     </section>
   </main>
 

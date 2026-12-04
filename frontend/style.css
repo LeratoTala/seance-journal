@@ -519,6 +519,63 @@ textarea:focus {
 .omen-note { margin: 1rem 0 0; font-style: italic; color: var(--muted); }
 .moon { margin-left: .5rem; }
 
+/* Deep insights collapsible panel */
+.insights {
+  margin-top: 2rem;
+  padding: 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, .2);
+}
+.insights-summary {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-family: var(--caps);
+  font-size: .9rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ember);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.insights-summary::-webkit-details-marker { display: none; }
+.insights-summary::marker { display: none; }
+.insights-summary:hover { color: var(--ink); }
+.insights-icon {
+  font-size: 1.2rem;
+  transition: transform .3s;
+}
+.insights[open] .insights-icon { transform: rotate(90deg); }
+.insights-content {
+  margin-top: 1rem;
+  display: grid;
+  gap: .8rem;
+}
+.insight-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: .6rem 0;
+  border-bottom: 1px solid rgba(176, 165, 145, .15);
+}
+.insight-row:last-child { border-bottom: none; }
+.insight-row strong {
+  font-family: var(--caps);
+  font-size: .78rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.insight-row span {
+  text-align: right;
+  color: var(--ink);
+  font-style: italic;
+}
+
 /* ---------- Welcome dialog ---------- */
 dialog {
   width: calc(100% - 2.5rem);
