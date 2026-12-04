@@ -24,9 +24,11 @@ It is for anyone who wants a private, low-pressure place to wind down and notice
 | **Fog, grain, vignette** | Layered atmosphere behind the interface. Contrast stays high so everything is readable. |
 | **Optional sound** | A low drone and wind, plus a chime when you summon or anchor. Off by default. |
 | **The Omens** | Your nightly streak, a 30-day mood tide chart, how many whispers will fade within 7 days, and a plain-language reflection. |
+| **Deep Insights** | Collapsible analytics panel showing your most active journaling time, longest streak, anchoring rate, and detected mood patterns — all non-judgmental. |
+| **Mood-aware prompts** | 29 writing prompts that adapt to your chosen mood. Pick "anxious" and the textarea asks "Name what you are carrying right now." |
 | **Moon phase** | Calculated on-device from the date and shown on every whisper and in the Omens. No API or account needed. |
 
-Also included: a first-visit welcome dialog, a demo data button ("Summon old spirits") so you can see the fading right away, JSON export and import for backups, two-step delete, `Ctrl/Cmd + Enter` to submit, **anonymous whisper sharing as styled images**, and an installable, offline-capable PWA (when served over http/https).
+Also included: a first-visit welcome dialog, a demo data button ("Summon old spirits") so you can see the fading right away, **JSON export with metadata** (stats snapshot, theme preference), import with backward compatibility, two-step delete, `Ctrl/Cmd + Enter` to submit, **anonymous whisper sharing as styled images**, and an installable, offline-capable PWA (when served over http/https).
 
 ## Accessibility
 
