@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="themes.css">
 </head>
 <body>
   <!-- Atmosphere layers (purely decorative) -->
@@ -99,6 +100,15 @@
   </main>
 
   <footer class="foot">
+    <div class="theme-picker">
+      <span class="theme-picker-label">Theme</span>
+      <button type="button" class="theme-swatch" data-theme-id="gothic" aria-label="Gothic Dark" title="Gothic Dark"></button>
+      <button type="button" class="theme-swatch" data-theme-id="ocean" aria-label="Deep Ocean" title="Deep Ocean"></button>
+      <button type="button" class="theme-swatch" data-theme-id="forest" aria-label="Enchanted Forest" title="Enchanted Forest"></button>
+      <button type="button" class="theme-swatch" data-theme-id="blood" aria-label="Blood Moon" title="Blood Moon"></button>
+      <button type="button" class="theme-swatch" data-theme-id="parchment" aria-label="Parchment" title="Parchment"></button>
+    </div>
+    <span aria-hidden="true">·</span>
     <button type="button" class="link" id="sound-toggle" aria-pressed="false">Sound: off</button>
     <span aria-hidden="true">·</span>
     <button type="button" class="link" id="demo">Summon old spirits (demo)</button>

@@ -557,6 +557,36 @@
     els.sound.textContent = on ? 'Sound: off' : 'Sound: on';
   });
 
+  /* ---------- themes ---------- */
+  const THEMES = [
+    { id: 'gothic',    label: 'Gothic Dark' },
+    { id: 'ocean',     label: 'Deep Ocean' },
+    { id: 'forest',    label: 'Enchanted Forest' },
+    { id: 'blood',     label: 'Blood Moon' },
+    { id: 'parchment', label: 'Parchment' },
+  ];
+  const THEME_KEY = 'seance-journal-theme';
+  const swatches = document.querySelectorAll('.theme-swatch[data-theme-id]');
+
+  function applyTheme(id) {
+    const valid = THEMES.find(t => t.id === id);
+    const themeId = valid ? id : 'gothic';
+    document.documentElement.setAttribute('data-theme', themeId);
+    swatches.forEach(s => {
+      s.setAttribute('aria-pressed', String(s.dataset.themeId === themeId));
+    });
+    try { localStorage.setItem(THEME_KEY, themeId); } catch { /* storage blocked */ }
+  }
+
+  swatches.forEach(s => {
+    s.addEventListener('click', () => applyTheme(s.dataset.themeId));
+  });
+
+  // Restore saved theme, fall back to gothic
+  let savedTheme = 'gothic';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'gothic'; } catch { /* storage blocked */ }
+  applyTheme(savedTheme);
+
   /* ---------- go ---------- */
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 

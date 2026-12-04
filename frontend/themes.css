@@ -1,0 +1,292 @@
+/* ==========================================================
+   Séance Journal — theme definitions
+   Each theme overrides the CSS custom properties declared in
+   :root in style.css, plus any theme-specific atmosphere and
+   colour details. The data-theme attribute is set on <html>.
+   ========================================================== */
+
+/* ── 1. Gothic Dark (default) ──────────────────────────────
+   Candlelit Victorian. Deep blacks, ember gold, blood red. */
+[data-theme="gothic"] {
+  --bg:        #07060a;
+  --ink:       #ece3d1;
+  --muted:     #b0a591;
+  --ember:     #e8a64a;
+  --blood:     #8f2133;
+  --line:      rgba(232, 166, 74, 0.28);
+  --mood:      #e8a64a;
+  --panel-bg-a:#1c1310;
+  --panel-bg-b:#0d090c;
+  --board-bg-a:#1d130d;
+  --board-bg-b:#120b09;
+  --btn-top:   #7d1f2e;
+  --btn-bot:   #4a0e19;
+  --btn-border:#c98a4a;
+  --dlg-bg-a:  #221611;
+  --dlg-bg-b:  #110b0d;
+  --body-grad-a:#2a1624;
+  --body-grad-b:#14202a;
+  --lantern-color: rgba(255, 170, 70, .16);
+  --lantern-mid:   rgba(255, 170, 70, .05);
+  --fog-a1:    rgba(150, 162, 190, .13);
+  --fog-a2:    rgba(150, 162, 190, .09);
+  --fog-b1:    rgba(180, 150, 190, .09);
+  --fog-b2:    rgba(130, 170, 190, .08);
+  --h1-color:  #f6e9d0;
+  --h1-shadow: 0 0 18px rgba(232, 166, 74, .45), 0 0 52px rgba(143, 33, 51, .45);
+  --board-glow:rgba(232, 166, 74, .09);
+  color-scheme: dark;
+}
+
+/* ── 2. Deep Ocean ─────────────────────────────────────────
+   Abyssal blues and teals. Bioluminescent accents, cold ink. */
+[data-theme="ocean"] {
+  --bg:        #03080f;
+  --ink:       #d4eaf5;
+  --muted:     #6a99b8;
+  --ember:     #38c8e0;
+  --blood:     #0a4a7c;
+  --line:      rgba(56, 200, 224, 0.25);
+  --mood:      #38c8e0;
+  --panel-bg-a:#051525;
+  --panel-bg-b:#020c18;
+  --board-bg-a:#051828;
+  --board-bg-b:#021020;
+  --btn-top:   #0a4a7c;
+  --btn-bot:   #052a4e;
+  --btn-border:#38c8e0;
+  --dlg-bg-a:  #071c30;
+  --dlg-bg-b:  #03101e;
+  --body-grad-a:#041838;
+  --body-grad-b:#062030;
+  --lantern-color: rgba(56, 200, 224, .14);
+  --lantern-mid:   rgba(56, 200, 224, .04);
+  --fog-a1:    rgba(56, 130, 200, .12);
+  --fog-a2:    rgba(30, 100, 180, .08);
+  --fog-b1:    rgba(56, 200, 224, .08);
+  --fog-b2:    rgba(20, 80, 160, .07);
+  --h1-color:  #c8e8f8;
+  --h1-shadow: 0 0 18px rgba(56, 200, 224, .45), 0 0 52px rgba(10, 74, 124, .45);
+  --board-glow:rgba(56, 200, 224, .08);
+  color-scheme: dark;
+}
+
+/* ── 3. Enchanted Forest ───────────────────────────────────
+   Ancient wood and moss. Sage greens, warm gold, twilight purple. */
+[data-theme="forest"] {
+  --bg:        #050a06;
+  --ink:       #e0ead6;
+  --muted:     #7a9b72;
+  --ember:     #a3c96e;
+  --blood:     #3d6e35;
+  --line:      rgba(163, 201, 110, 0.25);
+  --mood:      #a3c96e;
+  --panel-bg-a:#0d1a0c;
+  --panel-bg-b:#060e06;
+  --board-bg-a:#0f1e0e;
+  --board-bg-b:#070f07;
+  --btn-top:   #2d5c28;
+  --btn-bot:   #163812;
+  --btn-border:#7ab856;
+  --dlg-bg-a:  #111f10;
+  --dlg-bg-b:  #07100a;
+  --body-grad-a:#1a2e14;
+  --body-grad-b:#0e1f20;
+  --lantern-color: rgba(163, 201, 110, .13);
+  --lantern-mid:   rgba(163, 201, 110, .04);
+  --fog-a1:    rgba(100, 160, 80, .11);
+  --fog-a2:    rgba(80, 130, 60, .08);
+  --fog-b1:    rgba(120, 180, 100, .08);
+  --fog-b2:    rgba(60, 100, 50, .07);
+  --h1-color:  #d8f0c8;
+  --h1-shadow: 0 0 18px rgba(163, 201, 110, .45), 0 0 52px rgba(61, 110, 53, .45);
+  --board-glow:rgba(163, 201, 110, .08);
+  color-scheme: dark;
+}
+
+/* ── 4. Blood Moon ─────────────────────────────────────────
+   Crimson ritual. Deep reds, ash white, burnt orange. */
+[data-theme="blood"] {
+  --bg:        #0a0203;
+  --ink:       #f2ddd8;
+  --muted:     #b07070;
+  --ember:     #e05040;
+  --blood:     #6b0a0a;
+  --line:      rgba(224, 80, 64, 0.28);
+  --mood:      #e05040;
+  --panel-bg-a:#1a0808;
+  --panel-bg-b:#0e0404;
+  --board-bg-a:#200a0a;
+  --board-bg-b:#140606;
+  --btn-top:   #7a1010;
+  --btn-bot:   #4a0808;
+  --btn-border:#c84040;
+  --dlg-bg-a:  #200c0c;
+  --dlg-bg-b:  #120606;
+  --body-grad-a:#301010;
+  --body-grad-b:#1a0810;
+  --lantern-color: rgba(224, 80, 64, .15);
+  --lantern-mid:   rgba(224, 80, 64, .05);
+  --fog-a1:    rgba(200, 60, 50, .11);
+  --fog-a2:    rgba(160, 40, 30, .08);
+  --fog-b1:    rgba(220, 80, 60, .08);
+  --fog-b2:    rgba(140, 30, 20, .07);
+  --h1-color:  #f8d8d0;
+  --h1-shadow: 0 0 18px rgba(224, 80, 64, .5), 0 0 52px rgba(107, 10, 10, .5);
+  --board-glow:rgba(224, 80, 64, .09);
+  color-scheme: dark;
+}
+
+/* ── 5. Parchment (light) ──────────────────────────────────
+   Aged paper and sepia ink. Warm cream, dark brown, dusty rose. */
+[data-theme="parchment"] {
+  --bg:        #f0e8d8;
+  --ink:       #2c1f14;
+  --muted:     #7a6050;
+  --ember:     #8b3a1e;
+  --blood:     #5c1a10;
+  --line:      rgba(139, 58, 30, 0.25);
+  --mood:      #8b3a1e;
+  --panel-bg-a:#ede0cc;
+  --panel-bg-b:#e8d8c0;
+  --board-bg-a:#e8dcc8;
+  --board-bg-b:#e0d0b8;
+  --btn-top:   #7a2810;
+  --btn-bot:   #5a1808;
+  --btn-border:#b06040;
+  --dlg-bg-a:  #ede0cc;
+  --dlg-bg-b:  #e4d4b8;
+  --body-grad-a:#d8c8a8;
+  --body-grad-b:#c8b890;
+  --lantern-color: rgba(139, 58, 30, .10);
+  --lantern-mid:   rgba(139, 58, 30, .03);
+  --fog-a1:    rgba(180, 140, 100, .10);
+  --fog-a2:    rgba(160, 120, 80, .07);
+  --fog-b1:    rgba(200, 160, 110, .08);
+  --fog-b2:    rgba(140, 100, 60, .06);
+  --h1-color:  #3c1a0a;
+  --h1-shadow: 0 0 18px rgba(139, 58, 30, .30), 0 0 52px rgba(92, 26, 16, .25);
+  --board-glow:rgba(139, 58, 30, .07);
+  color-scheme: light;
+}
+
+/* ── Shared theme-driven overrides ─────────────────────────
+   These replace the hard-coded colour values in style.css
+   that the custom properties above now control. */
+
+[data-theme] body {
+  background:
+    radial-gradient(ellipse at 50% -10%, var(--body-grad-a) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 110%, var(--body-grad-b) 0%, transparent 50%),
+    var(--bg);
+}
+
+[data-theme] .panel {
+  background: linear-gradient(180deg, var(--panel-bg-a), var(--panel-bg-b));
+}
+
+[data-theme] .board {
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--board-glow), transparent 65%),
+    linear-gradient(180deg, var(--board-bg-a), var(--board-bg-b));
+}
+
+[data-theme] .lantern {
+  background: radial-gradient(circle 280px at var(--mx, 50%) var(--my, 28%),
+    var(--lantern-color), var(--lantern-mid) 45%, transparent 72%);
+}
+
+[data-theme] .fog-a {
+  background:
+    radial-gradient(ellipse at 25% 65%, var(--fog-a1), transparent 55%),
+    radial-gradient(ellipse at 75% 35%, var(--fog-a2), transparent 50%);
+}
+
+[data-theme] .fog-b {
+  background:
+    radial-gradient(ellipse at 60% 80%, var(--fog-b1), transparent 55%),
+    radial-gradient(ellipse at 20% 25%, var(--fog-b2), transparent 50%);
+}
+
+[data-theme] h1 {
+  color: var(--h1-color);
+  text-shadow: var(--h1-shadow);
+}
+
+[data-theme] .btn {
+  background: linear-gradient(180deg, var(--btn-top), var(--btn-bot));
+  border-color: var(--btn-border);
+}
+
+[data-theme] dialog {
+  background: linear-gradient(180deg, var(--dlg-bg-a), var(--dlg-bg-b));
+}
+
+/* Parchment-specific: flip the colour-scheme so native controls
+   (scrollbars, checkboxes) match the light background. */
+[data-theme="parchment"] html { color-scheme: light; }
+
+[data-theme="parchment"] textarea {
+  background: rgba(255, 255, 255, .45);
+  color: var(--ink);
+}
+
+[data-theme="parchment"] .whisper {
+  background: rgba(0, 0, 0, .05);
+}
+
+[data-theme="parchment"] .vignette {
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(100, 70, 40, .35) 100%);
+}
+
+[data-theme="parchment"] .grain { opacity: .05; }
+
+/* ── Theme picker widget ────────────────────────────────── */
+.theme-picker {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+
+.theme-picker-label {
+  font-family: var(--caps);
+  font-size: .68rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.theme-swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.theme-swatch:hover {
+  transform: scale(1.2);
+}
+
+.theme-swatch:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+}
+
+.theme-swatch[aria-pressed="true"] {
+  border-color: var(--ember);
+  box-shadow: 0 0 10px var(--ember);
+  transform: scale(1.15);
+}
+
+/* Swatch fill colours */
+.theme-swatch[data-theme-id="gothic"]    { background: radial-gradient(circle at 40% 40%, #e8a64a, #07060a); }
+.theme-swatch[data-theme-id="ocean"]     { background: radial-gradient(circle at 40% 40%, #38c8e0, #03080f); }
+.theme-swatch[data-theme-id="forest"]    { background: radial-gradient(circle at 40% 40%, #a3c96e, #050a06); }
+.theme-swatch[data-theme-id="blood"]     { background: radial-gradient(circle at 40% 40%, #e05040, #0a0203); }
+.theme-swatch[data-theme-id="parchment"] { background: radial-gradient(circle at 40% 40%, #8b3a1e, #f0e8d8); }

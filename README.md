@@ -17,6 +17,7 @@ It is for anyone who wants a private, low-pressure place to wind down and notice
 | **Spirit board + planchette** | Pick your mood. The planchette drifts to the word you choose and glows in that mood's colour. |
 | **Fading whispers** | Entries you don't anchor slowly blur and dim over 30 days, so you see what you've let slip. Hover, focus or tap one to read it clearly. |
 | **Anchoring** | Bind a whisper to the candle and it never fades. A filter shows only anchored entries. |
+| **Themes** | Choose from 5 visual themes: Gothic Dark (default), Deep Ocean, Enchanted Forest, Blood Moon, and Parchment (light mode). |
 | **Lantern cursor** | A flickering candle glow follows your pointer across the page. |
 | **Fog, grain, vignette** | Layered atmosphere behind the interface. Contrast stays high so everything is readable. |
 | **Optional sound** | A low drone and wind, plus a chime when you summon or anchor. Off by default. |
@@ -42,7 +43,8 @@ seance-journal/
 ├── frontend/               Static web app — no build step, no dependencies
 │   ├── index.html          Page structure, accessibility markup, welcome dialog
 │   ├── style.css           Gothic theme, fog, lantern cursor, grain, fading styles
-│   ├── app.js              Spirit board, entries, fading, omens, import/export, sound
+│   ├── themes.css          Five theme definitions + theme picker widget styles
+│   ├── app.js              Spirit board, entries, fading, omens, themes, import/export, sound
 │   ├── sw.js               Service worker (offline support)
 │   ├── manifest.webmanifest  Makes the app installable as a PWA
 │   └── icon.svg            App icon and favicon
@@ -226,7 +228,7 @@ Séance Journal is a reflective tool, not a substitute for professional support.
 - **Fonts:** Cinzel, Cinzel Decorative and IM Fell English, loaded from Google Fonts. All three are licensed under the SIL Open Font License 1.1. If the fonts cannot load, the app falls back to Georgia.
 - **No other APIs, SDKs, datasets or libraries.** Moon phase is calculated in `app.js` from a standard approximation of the lunar cycle.
 - **Pre-existing work:** None. The project was created during the submission period.
-- **AI assistance:** The first draft of the frontend code was generated with Claude (Anthropic's AI assistant). Backend was built with Kiro.
+- **AI assistance:** The entire frontend (HTML, CSS, JavaScript) and backend were built with Kiro.
 
 ---
 
