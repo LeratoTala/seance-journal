@@ -2,7 +2,36 @@
 
 > A haunted journal. Summon your thoughts on a spirit board, and watch unanchored memories fade into the mist.
 
-A private journaling web app. Choose a mood on a spirit board, write a whisper, and decide what to anchor before it disappears.
+Built for the **Costume Contest**: an app whose spooky interface is part of how it works, not just decoration.
+
+## The problem
+
+Many people want a regular reflection habit but struggle to keep one. Blank-page journaling apps can feel like a chore, and old entries pile up with no sense of what mattered. Séance Journal turns the habit into a small nightly ritual and gives gentle feedback that helps you keep going: a nightly streak, a 30-day emotional tide chart, and a warning when whispers are about to fade so you decide what is worth keeping.
+
+It is for anyone who wants a private, low-pressure place to wind down and notice how they feel, with no account, no sign-up and no data leaving their device (unless they opt in to cloud sync).
+
+## How it works
+
+| Haunting | Function |
+| --- | --- |
+| **Spirit board + planchette** | Pick your mood. The planchette drifts to the word you choose and glows in that mood's colour. |
+| **Fading whispers** | Entries you don't anchor slowly blur and dim over 30 days, so you see what you've let slip. Hover, focus or tap one to read it clearly. |
+| **Anchoring** | Bind a whisper to the candle and it never fades. A filter shows only anchored entries. |
+| **Lantern cursor** | A flickering candle glow follows your pointer across the page. |
+| **Fog, grain, vignette** | Layered atmosphere behind the interface. Contrast stays high so everything is readable. |
+| **Optional sound** | A low drone and wind, plus a chime when you summon or anchor. Off by default. |
+| **The Omens** | Your nightly streak, a 30-day mood tide chart, how many whispers will fade within 7 days, and a plain-language reflection. |
+| **Moon phase** | Calculated on-device from the date and shown on every whisper and in the Omens. No API or account needed. |
+
+Also included: a first-visit welcome dialog, a demo data button ("Summon old spirits") so you can see the fading right away, JSON export and import for backups, two-step delete, `Ctrl/Cmd + Enter` to submit, and an installable, offline-capable PWA (when served over http/https).
+
+## Accessibility
+
+- The mood picker is a real radio group, so it works with the keyboard (arrow keys) and screen readers.
+- Fading is never the only signal: every whisper also says in text how long until it fades or that it is anchored.
+- Status messages use an `aria-live` region; moon phases have text labels.
+- Visible focus outlines, a skip link, high-contrast body text, and a native `<dialog>` for the welcome screen.
+- All animation stops when the system `prefers-reduced-motion` setting is on.
 
 ---
 
@@ -189,6 +218,15 @@ For PostgreSQL, set `DATABASE_URL=postgresql://user:pass@host/dbname` and add `p
 The frontend stores everything in `localStorage`. Nothing leaves the browser unless a user logs in and syncs. The backend stores only what the user explicitly sends; passwords are bcrypt-hashed and never logged.
 
 Séance Journal is a reflective tool, not a substitute for professional support. If you are struggling, please reach out to someone you trust or a local support service.
+
+---
+
+## Third-party resources and disclosures
+
+- **Fonts:** Cinzel, Cinzel Decorative and IM Fell English, loaded from Google Fonts. All three are licensed under the SIL Open Font License 1.1. If the fonts cannot load, the app falls back to Georgia.
+- **No other APIs, SDKs, datasets or libraries.** Moon phase is calculated in `app.js` from a standard approximation of the lunar cycle.
+- **Pre-existing work:** None. The project was created during the submission period.
+- **AI assistance:** The first draft of the frontend code was generated with Claude (Anthropic's AI assistant). Backend was built with Kiro.
 
 ---
 
